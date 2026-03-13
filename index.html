@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎋 今日运势抽签 · 吉凶大转盘</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #fef7e9 0%, #fae4c7 100%);
+            font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'MS PMincho', '华文楷体', 'KaiTi', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 和风底纹 — 小波纹/千鸟格点缀 */
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(#dbbd9a 1px, transparent 1px);
+            background-size: 32px 32px;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255, 250, 240, 0.6);
+            backdrop-filter: blur(3px);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 20px 30px rgba(100, 60, 20, 0.3), inset 2px 2px 8px rgba(255, 255, 240, 0.8), inset -4px -4px 12px rgba(150, 100, 50, 0.2);
+            padding: 30px 24px 48px;
+            border: 2px solid #fae1b6;
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            letter-spacing: 6px;
+            color: #5f3b1e;
+            text-shadow: 2px 2px 0 #f6d5a3, 4px 4px 0 rgba(180, 120, 50, 0.2);
+            margin-bottom: 10px;
+            font-weight: 600;
+            word-break: keep-all;
+        }
+
+        h1 small {
+            font-size: 1rem;
+            display: block;
+            color: #936e3b;
+            letter-spacing: 3px;
+            margin-top: 5px;
+            text-shadow: none;
+            opacity: 0.9;
+        }
+
+        /* 迷你吉凶转盘 (装饰) */
+        .mini-wheel {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 10px;
+            background: conic-gradient(#e02020 0deg 90deg,  /* 凶 — 赤 */
+                                       #f39c12 90deg 180deg, /* 小吉 — 橙 */
+                                       #f1c40f 180deg 270deg, /* 中吉 — 黄 */
+                                       #2ecc71 270deg 360deg); /* 大吉 — 绿 */
+            border-radius: 50%;
+            border: 5px solid #fbe5b9;
+            box-shadow: 0 8px 0 #a57241, 0 12px 18px rgba(0,0,0,0.2);
+            transform: rotate(-15deg);
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .mini-wheel::after {
+            content: "🎯";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.3));
+        }
+
+        /* 签筒区域 */
+        .jar-section {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0 20px;
+            cursor: pointer;
+            perspective: 600px;
+        }
+
+        .jar {
+            position: relative;
+            width: 260px;
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0 20px 15px #ab8d64);
+            transition: filter 0.2s;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .jar:active {
+            filter: drop-shadow(0 8px 8px #7b5f3e);
+        }
+
+        /* 摇晃动画 */
+        .jar.shake {
+            animation: jarShake 0.4s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+        }
+
+        @keyframes jarShake {
+            0% { transform: rotate(0deg); }
+            15% { transform: rotate(12deg); }
+            30% { transform: rotate(-10deg); }
+            45% { transform: rotate(8deg); }
+            60% { transform: rotate(-6deg); }
+            75% { transform: rotate(3deg); }
+            90% { transform: rotate(-2deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* 签筒身体 */
+        .jar-body {
+            position: absolute;
+            bottom: 0;
+            width: 220px;
+            height: 200px;
+            background: radial-gradient(circle at 30% 30%, #c97e4b, #8b4513 80%, #5a2e0e);
+            border-radius: 45% 45% 40% 40% / 60% 60% 30% 30%;
+            border: 6px solid #b45f2a;
+            box-shadow: inset -10px -15px 15px #3e1f0b, inset 15px 10px 20px #e3a56d;
+            transform-origin: bottom center;
+        }
+
+        /* 筒口装饰 (白线) */
+        .jar-body::before {
+            content: "";
+            position: absolute;
+            top: 20px;
+            left: 10px;
+            width: 180px;
+            height: 40px;
+            background: rgba(235, 195, 145, 0.4);
+            border-radius: 50%;
+            filter: blur(4px);
+        }
+
+        /* 盖子 */
+        .jar-lid {
+            position: absolute;
+            top: 38px;
+            width: 180px;
+            height: 45px;
+            background: linear-gradient(to bottom, #d68c54, #a1521b);
+            border-radius: 40% 40% 20% 20% / 80% 80% 20% 20%;
+            border: 4px solid #6b2f0a;
+            box-shadow: inset 0 5px 8px #f7c994, 0 6px 0 #582d0e;
+            z-index: 5;
+        }
+
+        .jar-lid::after {
+            content: "〆";
+            position: absolute;
+            top: -20px;
+            left: 70px;
+            font-size: 2rem;
+            color: #fbe396;
+            text-shadow: 0 3px 0 #7a4200;
+            transform: rotate(10deg);
+            font-weight: bold;
+        }
+
+        /* 签枝 (从筒口冒出的签) */
+        .sticks {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .sticks span {
+            display: block;
+            width: 14px;
+            height: 70px;
+            background: linear-gradient(145deg, #fcf3db, #eedbba, #cfa668);
+            border-radius: 30% 30% 10% 10% / 60% 60% 20% 20%;
+            border: 2px solid #bb8747;
+            transform: rotate(5deg) skewX(-2deg);
+            box-shadow: -2px 8px 6px #51371e;
+            transform-origin: bottom;
+        }
+
+        .sticks span:nth-child(2) {
+            height: 80px;
+            transform: rotate(-3deg) translateY(-12px);
+            background: linear-gradient(145deg, #fff2cf, #f7dba8);
+        }
+
+        .sticks span:nth-child(3) {
+            height: 60px;
+            transform: rotate(8deg) translateY(-6px);
+        }
+
+        /* 结果卡片 */
+        .result-area {
+            margin: 30px 12px 0;
+            min-height: 150px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .result-card {
+            background: #fffcf0;
+            width: 100%;
+            max-width: 420px;
+            padding: 24px 20px;
+            border-radius: 40px 16px 40px 16px;
+            border: 3px solid #b4804b;
+            box-shadow: 0 12px 0 #6f3f18, 0 18px 30px rgba(160, 100, 30, 0.3);
+            text-align: center;
+            backdrop-filter: blur(2px);
+            background: linear-gradient(165deg, #fef7e6, #fff3d6);
+            transition: box-shadow 0.2s;
+            transform-origin: top center;
+            /* 默认可见，但动画会覆盖 */
+        }
+
+        /* 签文展开动画 (pop) */
+        .result-card.pop {
+            animation: fortunePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes fortunePop {
+            0% {
+                opacity: 0.3;
+                transform: scale(0.7) translateY(-30px) rotate(-2deg);
+            }
+            50% {
+                opacity: 0.9;
+                transform: scale(1.05) translateY(6px) rotate(1deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0) rotate(0);
+            }
+        }
+
+        .fortune-type {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            letter-spacing: 6px;
+            text-shadow: 3px 3px 0 #ebc28b;
+        }
+
+        /* 运势个性色 */
+        .fortune-type[data-type="大吉"] { color: #2b7d2b; }
+        .fortune-type[data-type="中吉"] { color: #c9a421; text-shadow: 3px 3px 0 #ffe282; }
+        .fortune-type[data-type="小吉"] { color: #cf7d1f; }
+        .fortune-type[data-type="凶"] { color: #b13b3b; text-shadow: 3px 3px 0 #f7b2b2; }
+
+        .fortune-desc {
+            font-size: 1.5rem;
+            background: #ebdcc8;
+            padding: 14px 16px;
+            border-radius: 60px 12px 60px 12px;
+            border: 2px dashed #ba7d46;
+            color: #3e280f;
+            font-weight: 500;
+            box-shadow: inset 0 2px 8px #ffeac2;
+            word-break: break-word;
+        }
+
+        /* 占位符样式 */
+        .placeholder-desc {
+            color: #b2916b;
+            font-style: italic;
+            font-size: 1.3rem;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 25px;
+            color: #9f794c;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            border-top: 2px solid #eacba4;
+            padding-top: 18px;
+        }
+
+        .footer-note span {
+            background: #fff0ce;
+            padding: 6px 18px;
+            border-radius: 40px;
+            border: 1px solid #b4804b;
+        }
+
+        /* 点击提示 */
+        .click-hint {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #67481f;
+            background: #fdefcf;
+            width: fit-content;
+            margin: 8px auto 0;
+            padding: 6px 24px;
+            border-radius: 40px;
+            border: 1px solid #b4824a;
+            box-shadow: inset 0 1px 5px #ffe39a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            今日运势抽签<br>
+            <small>㊗️ 吉凶大转盘 ㊗️</small>
+        </h1>
+
+        <!-- 迷你转盘装饰 (呼应大转盘) -->
+        <div class="mini-wheel" title="吉凶轮盘·回る"></div>
+
+        <!-- 签筒 点击区域 -->
+        <div class="jar-section">
+            <div class="jar" id="jar">
+                <div class="jar-lid"></div>
+                <div class="jar-body"></div>
+                <div class="sticks">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+        <div class="click-hint">👆 戳一戳签筒 抽一支 👆</div>
+
+        <!-- 结果展示卡片 -->
+        <div class="result-area">
+            <div class="result-card" id="resultCard">
+                <div class="fortune-type" id="fortuneType" data-type="">🔮</div>
+                <div class="fortune-desc" id="fortuneDesc">轻轻敲一下签筒吧</div>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            <span>🎋 一 发 必 中 · 诸 事 顺 逆 🎋</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ------------------- 签文数据 -------------------
+            const fortunes = [
+                // ========== 大吉 (12条) ==========
+                { type: '大吉', description: '今天食堂的鸡腿会多给一个！🍗 而且阿姨手不抖。' },
+                { type: '大吉', description: '出门捡到钱，可能是五毛也可能是好运。💰' },
+                { type: '大吉', description: '外卖提前送达，而且没洒汤！🥡 汤和饭完美分离。' },
+                { type: '大吉', description: '喜欢的奶茶店买一送一被你赶上了！🧋 快冲。' },
+                { type: '大吉', description: '早上闹钟没响却自然醒，精神饱满！🌞 今天状态满分。' },
+                { type: '大吉', description: '随手转发锦鲤，今天真的抽到了SSR！🎮 欧气满满。' },
+                { type: '大吉', description: '在地铁/公交上刚好有座位！💺 一路坐到终点站。' },
+                { type: '大吉', description: '快递提前到了，而且包装完好！📦 拆箱快乐加倍。' },
+                { type: '大吉', description: '遇到一只超亲人的猫猫，主动蹭你！🐱 吸猫解压。' },
+                { type: '大吉', description: '手机只剩1%电量，刚好摸到共享充电宝。🔋 天选之子。' },
+                { type: '大吉', description: '雨天没带伞，刚好有人撑你一程。☔ 人间有真情。' },
+                { type: '大吉', description: '领导/老师今天心情特别好，没有催你。😌 轻松摸鱼一天。' },
+
+                // ========== 中吉 (13条) ==========
+                { type: '中吉', description: '自动售货机可能会多掉一罐你喜欢的饮料。🥤' },
+                { type: '中吉', description: '同事/同学突然请你喝奶茶，记得说谢谢。🧋' },
+                { type: '中吉', description: '今天小组作业分工顺利，队友给力。🤝 效率翻倍。' },
+                { type: '中吉', description: '开会/上课时打瞌睡但没被老师发现。😴 完美躲过。' },
+                { type: '中吉', description: '想吃的零食刚好最后一份，顺利拿下。🍫 手速在线。' },
+                { type: '中吉', description: '收到一笔意外的退款小红包。🧧 钱不多但开心。' },
+                { type: '中吉', description: '纠结吃什么的时候，朋友推荐了一家超棒的店。🍣 不用选择困难。' },
+                { type: '中吉', description: '耳机明明放在桌上却找半天，最后发现就在耳朵上。🎧 日常健忘。' },
+                { type: '中吉', description: '深夜想吃夜宵，发现冰箱里还有最后一盒酸奶。🥛 满足。' },
+                { type: '中吉', description: '电脑卡顿，重启后居然好了！💻 虚惊一场。' },
+                { type: '中吉', description: '网上买的东西降价了，申请价保成功。🛒 赚回一杯奶茶。' },
+                { type: '中吉', description: '今天发型随便抓抓都好看。💇‍♀️ 颜值巅峰。' },
+                { type: '中吉', description: '微信群里的红包抢到了手气最佳！🧧 虽然只有几毛。' },
+
+                // ========== 小吉 (10条) ==========
+                { type: '小吉', description: '丢失的耳机或许就在口袋里。🎧 再翻翻？' },
+                { type: '小吉', description: 'Bug 减半，头发幸存。👨‍💻 慢慢调试能过。' },
+                { type: '小吉', description: '忘带伞但刚好雨停了。☔ 老天爷帮你。' },
+                { type: '小吉', description: '体重秤坏了，显示的数字比实际轻。⚖️ 今日快乐来源。' },
+                { type: '小吉', description: '今天穿的衣服颜色和天气超搭。🌈 心情加十分。' },
+                { type: '小吉', description: '外卖小哥打电话说“马上到”，结果真的马上到了。🛵 好评。' },
+                { type: '小吉', description: '昨晚熬夜但今天居然不困。😎 暂时回光返照。' },
+                { type: '小吉', description: '遇到一只狗对你摇尾巴，超治愈。🐶 一天好心情。' },
+                { type: '小吉', description: '自动扶梯刚好到你面前，不用等。👟 小确幸。' },
+                { type: '小吉', description: '挤地铁/公交时刚好有个缝隙可以站。🚇 不用人挤人。' },
+
+                // ========== 凶 (5条 - 少量毒舌) ==========
+                { type: '凶', description: '不宜写代码，容易产出 Bug 山。建议去散步。🚫👨‍💻' },
+                { type: '凶', description: '水逆伤CPU，提交必冲突。今天只摸鱼。🐟' },
+                { type: '凶', description: '出门就遇到红灯一路，怀疑人生。🚦 迟到预警。' },
+                { type: '凶', description: '游戏连败，队友比人机还菜。🎮 卸载冷静一下。' },
+                { type: '凶', description: '准备睡觉时，蚊子开始在耳边嗡嗡嗡。🦟 今夜无眠。' }
+            ];
+
+            // DOM 元素
+            const jar = document.getElementById('jar');
+            const resultCard = document.getElementById('resultCard');
+            const fortuneTypeEl = document.getElementById('fortuneType');
+            const fortuneDescEl = document.getElementById('fortuneDesc');
+
+            // 状态变量
+            let isShaking = false;          // 防止连续点击摇晃
+            let shakeTimer = null;           // 摇晃定时器
+
+            // 移除 pop 动画类并强制重绘 (用于重新触发动画)
+            function resetAndPlayAnimation() {
+                // 1. 移除 pop 类 (如果有)
+                resultCard.classList.remove('pop');
+
+                // 2. 强制浏览器重绘 (reflow) 确保类移除生效
+                void resultCard.offsetHeight;
+
+                // 3. 重新添加 pop 类，播放动画
+                resultCard.classList.add('pop');
+            }
+
+            // 随机抽签 & 更新显示
+            function drawFortune() {
+                // 随机选择一条签文
+                const randomIndex = Math.floor(Math.random() * fortunes.length);
+                const fortune = fortunes[randomIndex];
+
+                // 更新内容
+                fortuneTypeEl.textContent = fortune.type;
+                fortuneTypeEl.setAttribute('data-type', fortune.type);
+                fortuneDescEl.textContent = fortune.description;
+
+                // 触发展开动画 (先重置再播放)
+                resetAndPlayAnimation();
+            }
+
+            // 点击签筒的事件处理
+            function handleJarClick() {
+                // 防止摇晃未结束时再次触发
+                if (isShaking) return;
+
+                // 锁定
+                isShaking = true;
+
+                // 加上摇晃class
+                jar.classList.add('shake');
+
+                // 清除之前的定时器（避免冲突）
+                if (shakeTimer) clearTimeout(shakeTimer);
+
+                // 设置定时器，摇晃结束后抽签并解锁
+                shakeTimer = setTimeout(() => {
+                    // 移除摇晃class
+                    jar.classList.remove('shake');
+
+                    // 抽签！更新运势并播放卡片展开动画
+                    drawFortune();
+
+                    // 解锁
+                    isShaking = false;
+                    shakeTimer = null;
+                }, 400); // 与CSS动画时长一致 (0.4s)
+            }
+
+            // 绑定点击事件
+            jar.addEventListener('click', handleJarClick);
+
+            // 触摸设备避免双击缩放干扰 (optional)
+            jar.addEventListener('touchstart', (e) => {
+                // 只是为了防止页面双击缩放，不阻止默认事件以免影响click
+            }, { passive: true });
+
+            // 可选：初始化时给一个占位内容 (已存在)
+            // 但可强制让卡片初次无动画，保证点按后才出现动画
+
+            // 为了增加趣味，进入页面后延迟一点点给一个没有动画的展示? 但最好保持空白占位
+            // 如果想展示一句随机欢迎语可以不用改
+
+            // 但是默认 “轻轻敲一下签筒吧” 很好
+            // 同时fortuneType默认显示🔮
+            fortuneTypeEl.textContent = '🔮';
+            fortuneTypeEl.removeAttribute('data-type');
+
+            // 确保卡片没有任何pop类残留
+            resultCard.classList.remove('pop');
+
+            // 额外细节: 如果抽到凶, 毒舌已经包含在数组里
+            // 大吉/中吉/小吉也有趣味解读
+
+            // 防连点：快速点击时如果还在摇晃就不执行
+            // 通过 isShaking 锁实现
+
+            // 测试用 (可手动执行一次看看)
+            // 但不要自动触发，保持用户主动点击
+        })();
+    </script>
+    <!-- 注：凶签包含毒舌解读 “不宜写代码，容易产出 Bug 山” 以及其他毒舌 -->
+</body>
+</html>
